@@ -14,7 +14,11 @@ const nextConfig: NextConfig = {
   },
   // Every page lives under /ar or /en. Arabic is the default.
   async redirects() {
-    return [{ source: "/", destination: "/ar", permanent: false }];
+    return [
+      { source: "/", destination: "/ar", permanent: false },
+      // Some browsers ask for this file by name.
+      { source: "/favicon.ico", destination: "/icon.svg", permanent: false },
+    ];
   },
 };
 

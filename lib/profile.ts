@@ -2,7 +2,7 @@ import { league, subjectIds, type SubjectId } from "./data";
 import { x, type Text } from "./i18n";
 
 /** Set when onboarding is finished. proxy.ts sends students without it to /welcome. */
-export const profileCookie = "school-os-student";
+export const profileCookie = "raiz-student";
 
 export type Profile = {
   first: string;

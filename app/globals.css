@@ -1,110 +1,96 @@
 @import "tailwindcss";
 
+/* The Raiz look, with the same values as the landing page. Light only, like the landing page. */
 :root {
-  --page: #ffffff;
-  --sunk: #f5f8f3;
-  --line: #e2e8de;
-  --line-deep: #cfd8ca;
-  --ink: #2f3a2c;
-  --muted: #5f6d5a;
-  --select: #e8f6dc;
-  --select-line: #9ed672;
-  --select-ink: #2c6b00;
-  --wrong: #ffe4e0;
-  --wrong-line: #f3a79e;
-  --wrong-ink: #a3200f;
-  --pick: #e1f3fd;
-  --pick-line: #6cc0ec;
-  --pick-ink: #085a88;
+  --page: #fcf9f7;
+  --ink: #030302;
+  --muted: rgb(3 3 2 / 0.68);
+  --line: rgb(3 3 2 / 0.12);
+  --wash: rgb(3 3 2 / 0.07);
 
-  --leaf: #43a800;
-  --leaf-deep: #327f00;
-  --sky: #0e8fd6;
-  --sky-deep: #0a6da3;
-  --coral: #e8590c;
-  --coral-deep: #b64306;
-  --rose: #d6336c;
-  --rose-deep: #a62050;
-  --sun: #ffc800;
-  --sun-deep: #d99e00;
-  --sun-ink: #5a3d00;
+  --yellow: #fde99b;
+  --right: #cdeed5;
+  --right-ink: #125a29;
+  --wrong: #ffd9cc;
+  --wrong-ink: #8c2a0c;
+  --bar: #2f8f4e;
+
+  --grain: url("/paper/grain.svg");
+  --tear: url("/paper/tear.svg");
+  --lift: 0 1px 1px rgb(0 0 0 / 0.08), 0 12px 26px rgb(0 0 0 / 0.12);
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #141d17;
-    --sunk: #1c2720;
-    --line: #35443a;
-    --line-deep: #2a372f;
-    --ink: #eef4ea;
-    --muted: #a9b8a6;
-    --select: #21381a;
-    --select-line: #4f8a2a;
-    --select-ink: #a9e07c;
-    --wrong: #45211d;
-    --wrong-line: #8f4238;
-    --wrong-ink: #ffb8ae;
-    --pick: #17364a;
-    --pick-line: #2f7fae;
-    --pick-ink: #a5dcfb;
-    color-scheme: dark;
-  }
+/* A tone sets the colour of everything inside it. --edge is the thick border of a card. */
+:root,
+[data-tone="green"] {
+  --tone: #9bd8a9;
+  --edge: #8cc99b;
+}
+[data-tone="sky"] {
+  --tone: #a9dbf1;
+  --edge: #8dcbe8;
+}
+[data-tone="peach"] {
+  --tone: #ffcdb5;
+  --edge: #ffb9a0;
+}
+[data-tone="blue"] {
+  --tone: #b8caf5;
+  --edge: #93adf0;
+}
+[data-tone="yellow"] {
+  --tone: #fde99b;
+  --edge: #f7d868;
+}
+
+:root {
+  --text: var(--font-plex), var(--font-hanken), system-ui, sans-serif;
+  --display: var(--font-zain), var(--font-bricolage), system-ui, sans-serif;
+  --display-weight: 800;
+  --display-tracking: 0;
+}
+:root[lang="en"] {
+  --text: var(--font-hanken), var(--font-plex), system-ui, sans-serif;
+  --display: var(--font-bricolage), var(--font-zain), system-ui, sans-serif;
+  --display-weight: 600;
+  --display-tracking: -0.025em;
 }
 
 @theme inline {
   --color-page: var(--page);
-  --color-sunk: var(--sunk);
-  --color-line: var(--line);
-  --color-line-deep: var(--line-deep);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-select: var(--select);
-  --color-select-line: var(--select-line);
-  --color-select-ink: var(--select-ink);
+  --color-line: var(--line);
+  --color-wash: var(--wash);
+  --color-yellow: var(--yellow);
+  --color-right: var(--right);
+  --color-right-ink: var(--right-ink);
   --color-wrong: var(--wrong);
-  --color-wrong-line: var(--wrong-line);
   --color-wrong-ink: var(--wrong-ink);
-  --color-pick: var(--pick);
-  --color-pick-line: var(--pick-line);
-  --color-pick-ink: var(--pick-ink);
-  --color-leaf: var(--leaf);
-  --color-sky: var(--sky);
-  --color-coral: var(--coral);
-  --color-rose: var(--rose);
-  --color-sun: var(--sun);
-  --color-sun-deep: var(--sun-deep);
-  --color-sun-ink: var(--sun-ink);
+  --color-bar: var(--bar);
   --color-tone: var(--tone);
-  --color-tone-deep: var(--tone-deep);
-  --font-sans: var(--font-baloo);
-}
-
-/* A tone sets the colour of everything inside it: banner, path, buttons, bars. */
-:root,
-[data-tone="leaf"] {
-  --tone: var(--leaf);
-  --tone-deep: var(--leaf-deep);
-}
-[data-tone="sky"] {
-  --tone: var(--sky);
-  --tone-deep: var(--sky-deep);
-}
-[data-tone="coral"] {
-  --tone: var(--coral);
-  --tone-deep: var(--coral-deep);
-}
-[data-tone="rose"] {
-  --tone: var(--rose);
-  --tone-deep: var(--rose-deep);
+  --color-edge: var(--edge);
+  --color-tab: color-mix(in srgb, var(--tone) 55%, var(--page));
+  --shadow-lift: var(--lift);
+  --font-sans: var(--text);
 }
 
 @layer base {
   body {
     background: var(--page);
     color: var(--ink);
-    font-family: var(--font-baloo), system-ui, sans-serif;
-    line-height: 1.5;
+    font-family: var(--text);
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--display);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.2;
+    text-wrap: balance;
   }
   button:not(:disabled),
   summary,
@@ -112,60 +98,139 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--sky);
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
 }
 
 @layer components {
-  /* The pressable button: a solid lip under it that closes when pushed. */
-  .press {
+  .display {
+    font-family: var(--display);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    line-height: 1.2;
+  }
+
+  .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: 3rem;
-    padding: 0.35rem 1.25rem;
-    border-radius: 1rem;
-    font-size: 1.1875rem;
-    font-weight: 700;
-    line-height: 1.3;
+    padding: 0.35rem 1.5rem;
+    border-radius: 1.5rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.35;
     text-align: center;
     color: #fff;
-    background: var(--tone);
-    box-shadow: 0 4px 0 var(--tone-deep);
-    margin-bottom: 4px;
-    transition: filter 0.15s;
+    background: var(--ink);
+    transition: background-color 0.2s;
   }
-  .press:hover {
-    filter: brightness(1.06);
+  .btn:hover {
+    background: #333331;
   }
-  .press:active {
-    transform: translateY(4px);
-    box-shadow: none;
+  .btn:active {
+    transform: scale(0.98);
   }
-  .press:disabled,
-  .press[aria-disabled="true"] {
-    background: var(--line);
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    background: rgb(3 3 2 / 0.1);
     color: var(--muted);
-    box-shadow: 0 4px 0 var(--line-deep);
-    filter: none;
     transform: none;
   }
-  .press-plain {
+  .btn-plain {
     color: var(--ink);
-    background: var(--page);
-    border: 2px solid var(--line);
-    box-shadow: 0 3px 0 var(--line);
-  }
-  .press-plain:hover {
-    background: var(--sunk);
-    filter: none;
-  }
-  .press-white {
-    color: var(--tone-deep);
     background: #fff;
-    box-shadow: 0 4px 0 rgb(0 0 0 / 0.22);
+    box-shadow: inset 0 0 0 1px rgb(3 3 2 / 0.16);
+  }
+  .btn-plain:hover {
+    background: #ececea;
+  }
+
+  /* The card of the landing page's example screen. */
+  .card {
+    border: 5px solid var(--edge);
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--edge) 26%, #fff);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.07);
+  }
+  .card-plain {
+    border-color: #fff;
+    background: #fff;
+  }
+
+  /* Coloured paper. */
+  .paper {
+    background: var(--grain), var(--tone);
+    background-blend-mode: overlay, normal;
+  }
+  .paper-ruled {
+    background:
+      repeating-linear-gradient(transparent 0 39px, rgb(47 115 62 / 0.24) 39px 40px), var(--grain), var(--yellow);
+    background-blend-mode: normal, overlay, normal;
+  }
+  /* A loose sheet: square corners and a soft shadow. */
+  .sheet {
+    background: #fff;
+    box-shadow: 0 24px 50px rgb(0 0 0 / 0.14);
+  }
+  .sticky-note {
+    background: var(--yellow);
+    box-shadow: var(--lift);
+    transform: rotate(-0.6deg);
+  }
+  .highlight {
+    background: linear-gradient(transparent 12%, var(--yellow) 12% 92%, transparent 92%);
+    padding-inline: 0.15em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Sky with torn paper hills. --rip is the size of the torn edge. */
+  .scene {
+    --rip: 1200px 40px;
+    --rip-height: 40px;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background:
+      linear-gradient(transparent, rgb(255 255 255 / 0.3)), var(--grain), linear-gradient(#9ed4ef, #d1eef9);
+    background-blend-mode: normal, overlay, normal;
+  }
+  .hills,
+  .hills::before,
+  .hills::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: 100%;
+  }
+  .hills {
+    z-index: -1;
+    height: var(--hills, 34%);
+  }
+  .hills::before,
+  .hills::after {
+    content: "";
+    mask:
+      var(--tear) var(--shift, 0) 0 / var(--rip) repeat-x,
+      linear-gradient(#000 0 0) 0 100% / 100% calc(100% - var(--rip-height) + 1px) no-repeat;
+  }
+  .hills::before {
+    --shift: 340px;
+    background: #fff;
+    transform: translateY(calc(var(--rip-height) * -0.4));
+  }
+  .hills::after {
+    background: var(--grain), #9bd8a9;
+    background-blend-mode: overlay, normal;
+  }
+
+  .chip {
+    display: inline-block;
+    border-radius: 0.5rem;
+    padding: 0.05rem 0.6rem;
+    font-weight: 500;
   }
 
   /* An answer the student can pick, in lessons and onboarding. */
@@ -173,45 +238,39 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    border: 2px solid var(--line);
-    border-radius: 1rem;
+    border: 2px solid rgb(3 3 2 / 0.16);
+    border-radius: 0.875rem;
     padding: 0.75rem 1rem;
-    margin-bottom: 3px;
-    font-size: 1.1875rem;
-    font-weight: 700;
-    line-height: 1.4;
-    background: var(--page);
-    box-shadow: 0 3px 0 var(--line);
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.45;
+    background: #fff;
     cursor: pointer;
+    transition: background-color 0.15s;
   }
   .option:hover {
-    background: var(--sunk);
+    background: #f4f2f0;
   }
   .option:has(:focus-visible) {
-    outline: 3px solid var(--sky);
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
   .option[data-look="picked"] {
-    border-color: var(--pick-line);
-    background: var(--pick);
-    color: var(--pick-ink);
-    box-shadow: 0 3px 0 var(--pick-line);
+    border-color: var(--ink);
+    background: #d9eef8;
   }
   .option[data-look="right"] {
-    border-color: var(--select-line);
-    background: var(--select);
-    color: var(--select-ink);
-    box-shadow: 0 3px 0 var(--select-line);
+    border-color: #8cc99b;
+    background: var(--right);
+    color: var(--right-ink);
   }
   .option[data-look="wrong"] {
-    border-color: var(--wrong-line);
+    border-color: #ffb9a0;
     background: var(--wrong);
     color: var(--wrong-ink);
-    box-shadow: 0 3px 0 var(--wrong-line);
   }
   .option[data-look="matched"] {
     opacity: 0.45;
-    box-shadow: 0 3px 0 var(--line);
   }
   .option[data-still="true"] {
     cursor: default;
@@ -219,54 +278,53 @@
 
   .field {
     width: 100%;
-    border: 2px solid var(--line);
-    border-radius: 0.875rem;
-    background: var(--sunk);
+    border: 1px solid rgb(3 3 2 / 0.42);
+    border-radius: 0.75rem;
+    background: #fff;
     padding: 0.7rem 1rem;
-    font-size: 1.1875rem;
+    font-size: 1.125rem;
   }
   .field:focus,
   .field:has(> input:focus) {
-    outline: none;
-    border-color: var(--sky);
+    outline: 2px solid var(--ink);
+    outline-offset: -1px;
   }
 
-  .card {
-    border: 2px solid var(--line);
-    border-radius: 1.25rem;
-    background: var(--page);
-  }
-
+  /* A step on the lesson path, like the stages of the school day on the landing page. */
   .node {
     display: grid;
     place-items: center;
-    width: 74px;
-    height: 66px;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
     color: #fff;
-    background: var(--tone);
-    box-shadow: 0 8px 0 var(--tone-deep);
+    background: var(--ink);
+    box-shadow: 0 0 0 5px #fff, 0 10px 18px rgb(0 0 0 / 0.16);
+    transition: transform 0.15s;
   }
-  .node:active {
-    transform: translateY(8px);
-    box-shadow: none;
+  .node:hover {
+    transform: scale(1.05);
+  }
+  .node[data-state="current"] {
+    color: var(--ink);
+    background: var(--grain), var(--tone);
+    background-blend-mode: overlay, normal;
+    border: 4px solid var(--ink);
   }
   .node[data-state="locked"] {
     color: var(--muted);
-    background: var(--line);
-    box-shadow: 0 8px 0 var(--line-deep);
+    background: #eeebe8;
   }
   .node[data-gold="true"] {
-    color: var(--sun-ink);
-    background: var(--sun);
-    box-shadow: 0 8px 0 var(--sun-deep);
+    color: var(--ink);
+    background: var(--yellow);
   }
 
   .bob {
     animation: bob 1.4s ease-in-out infinite alternate;
   }
   .pop {
-    animation: pop 0.18s cubic-bezier(0.2, 1.4, 0.4, 1);
+    animation: pop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
   .fill-bar {
     transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -275,12 +333,12 @@
 
 @keyframes bob {
   to {
-    transform: translateY(-7px);
+    transform: translateY(-6px);
   }
 }
 @keyframes pop {
   from {
-    transform: scale(0.92);
+    transform: scale(0.95);
     opacity: 0;
   }
 }

@@ -35,7 +35,7 @@ function Placeholder() {
         <div className="size-16 rounded-2xl bg-line" />
         <div className="h-9 w-56 rounded-xl bg-line" />
       </div>
-      <div className="h-64 rounded-2xl bg-sunk" />
+      <div className="h-64 rounded-2xl bg-wash" />
     </div>
   );
 }

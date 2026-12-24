@@ -20,19 +20,19 @@ export function LessonPlan({ id }: { id: string }) {
       <header className="mb-6 flex items-center gap-4">
         <SubjectTile subject={lesson.subject} size={64} />
         <div>
-          <h1 className="text-3xl font-extrabold leading-tight">{t(lesson.title)}</h1>
+          <h1 className="text-[2.5rem] leading-tight">{t(lesson.title)}</h1>
           <p className="text-lg text-muted">
             {t(subjects[lesson.subject].name)}{t("، ", ", ")}{t(subjects[lesson.subject].teacher)}
           </p>
         </div>
       </header>
 
-      <section className="card p-5">
-        <h2 className="mb-3 text-xl font-bold">{t("أهداف الدرس", "Lesson goals")}</h2>
+      <section className="card p-4">
+        <h2 className="mb-3 text-2xl">{t("أهداف الدرس", "Lesson goals")}</h2>
         <ul className="space-y-2">
           {lesson.goals.map((goal, index) => (
-            <li key={index} className="flex items-center gap-3 rounded-xl bg-sunk px-4 py-3 text-lg">
-              <GlyphStar size={24} className="shrink-0 text-tone" /> {t(goal)}
+            <li key={index} className="flex items-center gap-3 rounded-[10px] bg-white px-4 py-3 text-lg">
+              <GlyphStar size={22} className="shrink-0" /> {t(goal)}
             </li>
           ))}
         </ul>
@@ -48,26 +48,26 @@ export function LessonPlan({ id }: { id: string }) {
       {task && (
         <section className="card mt-5 flex flex-wrap items-center justify-between gap-3 p-5">
           <div>
-            <h2 className="text-xl font-bold">{t(task.title)}</h2>
+            <h2 className="text-2xl">{t(task.title)}</h2>
             <p className="text-muted">
               {task.handedIn || task.id in files
                 ? t("سلّمت هذا الواجب.", "You handed this in.")
                 : t(`موعد التسليم: ${task.due.ar}`, `Due: ${task.due.en}`)}
             </p>
           </div>
-          <Link href={`/${lang}/homework#${task.id}`} className="press press-plain">{t("افتح الواجب", "Open homework")}</Link>
+          <Link href={`/${lang}/homework#${task.id}`} className="btn btn-plain">{t("افتح الواجب", "Open homework")}</Link>
         </section>
       )}
 
       <div className="mt-8 flex flex-wrap gap-3">
         {state !== "locked" && id in questions && (
-          <Link href={`/${lang}/lessons/${id}/practice`} className="press flex-1">
+          <Link href={`/${lang}/lessons/${id}/practice`} className="btn flex-1">
             {state === "current"
               ? t(`ابدأ واكسب ${count(pointsFor.lesson, "point")}`, `Start for ${count(pointsFor.lesson, "point")}`)
               : t("تدرّب مرة أخرى", "Practise again")}
           </Link>
         )}
-        <Link href={`/${lang}`} onClick={() => setSubject(lesson.subject)} className="press press-plain">
+        <Link href={`/${lang}`} onClick={() => setSubject(lesson.subject)} className="btn btn-plain">
           {t("ارجع إلى دروسي", "Back to my lessons")}
         </Link>
       </div>

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { student } from "@/lib/data";
 import {
-  AttendanceIcon, CanteenIcon, GlyphMore, GlyphPerson, GradesIcon, HomeworkIcon, LearnIcon, NewsIcon, ScheduleIcon, SupportIcon,
+  AttendanceIcon, CanteenIcon, GlyphMore, GlyphPerson, GradesIcon, HomeworkIcon, LearnIcon, NewsIcon, ScheduleIcon, SupportIcon, Wordmark,
 } from "./icons";
 import { CheckInCard, ClassLeague, Quests, Stats } from "./rail";
 import { useDay, useT } from "./store";
@@ -34,30 +34,30 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const badge = (path: string) =>
     path === "homework" && openHomework.length > 0 ? (
-      <span className="grid size-6 place-items-center rounded-full bg-[#c92a2a] text-sm font-bold text-white">
+      <span className="grid h-6 min-w-6 place-items-center rounded-full bg-yellow px-1.5 text-sm font-semibold text-ink">
         {openHomework.length}
         <span className="sr-only">{t("مطلوبة", "to do")}</span>
       </span>
     ) : null;
 
   const rowClass = (active: boolean) =>
-    `flex items-center gap-4 rounded-xl border-2 px-3 py-1.5 text-lg font-bold ${
-      active ? "border-select-line bg-select text-select-ink" : "border-transparent hover:bg-sunk"
+    `flex min-h-11 items-center gap-3 rounded-[10px] px-3 py-2 text-lg leading-tight ${
+      active ? "bg-wash font-semibold" : "hover:bg-wash"
     }`;
 
   return (
     <div className="mx-auto flex max-w-[1240px]">
-      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:z-50 focus:rounded-xl focus:bg-page focus:p-3">
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:z-50 focus:rounded-xl focus:bg-white focus:p-3">
         {t("انتقل إلى المحتوى", "Skip to content")}
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto border-e-2 border-line px-3 py-6 md:flex xl:w-60 xl:px-4">
-        <Link href={`/${lang}`} className="mb-6 px-3 text-center font-extrabold leading-none text-leaf xl:text-start" aria-label="School OS">
-          <span className="hidden text-3xl xl:inline" dir="ltr">School OS</span>
-          <span className="text-2xl xl:hidden" dir="ltr">OS</span>
+      <aside className="sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto border-e border-line px-3 py-7 md:flex xl:w-60 xl:px-4">
+        <Link href={`/${lang}`} className="-mt-2 mb-5 flex min-h-11 items-center self-center xl:self-start xl:px-3">
+          <Wordmark height={13} className="xl:hidden" />
+          <Wordmark height={25} className="hidden xl:block" />
         </Link>
         <nav aria-label={t("القائمة الرئيسية", "Main menu")} className="flex-1">
-          <ul className="space-y-1.5">
+          <ul className="space-y-1">
             {items.map(({ path, label, Icon }) => (
               <li key={path}>
                 <Link
@@ -66,26 +66,26 @@ export function Shell({ children }: { children: ReactNode }) {
                   title={t(label)}
                   className={`${rowClass(isActive(path))} relative`}
                 >
-                  <Icon size={34} />
+                  <Icon size={26} className="shrink-0" />
                   <span className="sr-only xl:not-sr-only xl:flex-1">{t(label)}</span>
-                  <span className="absolute end-0 top-0 xl:static">{badge(path)}</span>
+                  <span className="absolute -end-1 -top-1 xl:static">{badge(path)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
         <div className="mt-6 space-y-3">
-          <Link href={otherHref} lang={other} className="press press-plain w-full px-2">
+          <Link href={otherHref} lang={other} className="btn btn-plain w-full px-2">
             <span className="xl:hidden">{other === "en" ? "En" : "ع"}</span>
             <span className="hidden xl:inline">{other === "en" ? "English" : "العربية"}</span>
           </Link>
-          <Link href={`/${lang}/welcome`} title={t("عدّل بياناتك", "Edit your details")} className="block rounded-xl px-3 py-2 leading-snug hover:bg-sunk">
-            <GlyphPerson size={34} className="mx-auto text-muted xl:hidden" />
-            <span className="hidden truncate text-lg font-bold xl:block">
+          <Link href={`/${lang}/welcome`} title={t("عدّل بياناتك", "Edit your details")} className="block rounded-[10px] px-3 py-2 leading-snug hover:bg-wash">
+            <GlyphPerson size={26} className="mx-auto xl:hidden" />
+            <span className="hidden truncate text-lg font-semibold xl:block">
               <bdi>{profile ? `${profile.first} ${profile.last}` : "\u00a0"}</bdi>
             </span>
             <span className="hidden text-muted xl:inline">{t(student.grade)}</span>
-            <span className="sr-only xl:not-sr-only xl:block xl:font-bold xl:text-select-ink xl:underline xl:underline-offset-4">
+            <span className="sr-only xl:not-sr-only xl:block xl:font-medium xl:underline xl:underline-offset-4">
               {t("عدّل بياناتك", "Edit your details")}
             </span>
           </Link>
@@ -93,7 +93,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <div className="sticky top-0 z-30 border-b-2 border-line bg-page px-4 py-1.5 lg:hidden">
+        <div className="sticky top-0 z-30 border-b border-line bg-page px-4 py-2 lg:hidden">
           <Stats />
         </div>
         <div className="mx-auto flex justify-center gap-10 px-4 lg:px-8">
@@ -162,22 +162,22 @@ function PhoneBar({
   }, [open]);
 
   const tab = (active: boolean) =>
-    `relative flex w-full flex-col items-center rounded-xl border-2 py-1 text-[13px] font-bold min-[380px]:text-sm ${
-      active ? "border-select-line bg-select text-select-ink" : "border-transparent"
+    `relative flex w-full flex-col items-center gap-0.5 rounded-[18px] py-1.5 text-[13px] leading-tight min-[380px]:text-sm ${
+      active ? "bg-wash font-semibold" : "font-medium"
     }`;
 
   return (
     <nav
       ref={bar}
       aria-label={t("القائمة الرئيسية", "Main menu")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-page px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
+      className="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 rounded-[26px] bg-white/90 p-1.5 shadow-lift backdrop-blur-md md:hidden"
     >
       {open && (
-        <ul id="more-menu" className="pop card absolute bottom-full end-2 mb-2 w-60 space-y-1 p-2" onClick={() => setOpen(false)}>
+        <ul id="more-menu" className="pop absolute bottom-full end-0 mb-2 w-60 space-y-0.5 rounded-[22px] bg-white p-2.5 shadow-lift" onClick={() => setOpen(false)}>
           {rest.map(({ path, label, Icon }) => (
             <li key={path}>
               <Link href={`/${lang}/${path}`} aria-current={isActive(path) ? "page" : undefined} className={rowClass(isActive(path))}>
-                <Icon size={30} /> {t(label)}
+                <Icon size={24} /> {t(label)}
               </Link>
             </li>
           ))}
@@ -188,9 +188,9 @@ function PhoneBar({
         {items.filter((item) => onPhoneBar.includes(item.path)).map(({ path, label, Icon }) => (
           <li key={path}>
             <Link href={`/${lang}${path && `/${path}`}`} aria-current={isActive(path) ? "page" : undefined} className={tab(isActive(path))}>
-              <Icon size={30} />
+              <Icon size={25} />
               {t(label)}
-              <span className="absolute end-1 top-0">{badge(path)}</span>
+              <span className="absolute end-0.5 top-0">{badge(path)}</span>
             </Link>
           </li>
         ))}
@@ -203,7 +203,7 @@ function PhoneBar({
             onClick={() => setOpen(!open)}
             className={tab(open || rest.some((item) => isActive(item.path)))}
           >
-            <GlyphMore size={30} />
+            <GlyphMore size={25} />
             {t("المزيد", "More")}
           </button>
         </li>
