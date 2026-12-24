@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { student } from "@/lib/data";
 import {
-  AttendanceIcon, CanteenIcon, GlyphMore, GradesIcon, HomeworkIcon, LearnIcon, NewsIcon, ScheduleIcon, SupportIcon,
+  AttendanceIcon, CanteenIcon, GlyphMore, GlyphPerson, GradesIcon, HomeworkIcon, LearnIcon, NewsIcon, ScheduleIcon, SupportIcon,
 } from "./icons";
 import { CheckInCard, ClassLeague, Quests, Stats } from "./rail";
 import { useDay, useT } from "./store";
@@ -79,12 +79,15 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="xl:hidden">{other === "en" ? "En" : "ع"}</span>
             <span className="hidden xl:inline">{other === "en" ? "English" : "العربية"}</span>
           </Link>
-          <Link href={`/${lang}/welcome`} className="hidden rounded-xl px-3 py-2 leading-snug hover:bg-sunk xl:block">
-            <span className="block truncate text-lg font-bold">
+          <Link href={`/${lang}/welcome`} title={t("عدّل بياناتك", "Edit your details")} className="block rounded-xl px-3 py-2 leading-snug hover:bg-sunk">
+            <GlyphPerson size={34} className="mx-auto text-muted xl:hidden" />
+            <span className="hidden truncate text-lg font-bold xl:block">
               <bdi>{profile ? `${profile.first} ${profile.last}` : "\u00a0"}</bdi>
             </span>
-            <span className="text-muted">{t(student.grade)}</span>
-            <span className="block font-bold text-select-ink underline underline-offset-4">{t("عدّل بياناتك", "Edit your details")}</span>
+            <span className="hidden text-muted xl:inline">{t(student.grade)}</span>
+            <span className="sr-only xl:not-sr-only xl:block xl:font-bold xl:text-select-ink xl:underline xl:underline-offset-4">
+              {t("عدّل بياناتك", "Edit your details")}
+            </span>
           </Link>
         </div>
       </aside>
