@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
@@ -12,6 +11,10 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // Every page lives under /ar or /en. Arabic is the default.
+  async redirects() {
+    return [{ source: "/", destination: "/ar", permanent: false }];
   },
 };
 
