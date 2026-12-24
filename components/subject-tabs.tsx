@@ -2,7 +2,6 @@
 
 import { subjectIds, subjects } from "@/lib/data";
 import { useDay, useT } from "./store";
-import { SubjectTile } from "./ui";
 
 /** Short enough to fit four across a phone. */
 export const shortName = {
@@ -12,25 +11,27 @@ export const shortName = {
   english: { ar: "الإنجليزية", en: "English" },
 };
 
-export function SubjectTabs({ onChange }: { onChange?: () => void }) {
+/** The subjects as folder tabs. `attached` tabs sit on the folder below them, which must have the subject's tone. */
+export function SubjectTabs({ attached, onChange }: { attached?: boolean; onChange?: () => void }) {
   const { subject, setSubject } = useDay();
   const t = useT();
   return (
-    <div role="group" aria-label={t("اختر المادة", "Choose a subject")} className="grid grid-cols-4 gap-2">
+    <div role="group" aria-label={t("اختر المادة", "Choose a subject")} className={`grid grid-cols-4 items-end gap-1 ${attached ? "-mb-px" : ""}`}>
       {subjectIds.map((id) => (
         <button
           key={id}
           type="button"
+          data-tone={subjects[id].tone}
           aria-pressed={id === subject}
           onClick={() => {
             setSubject(id);
             onChange?.();
           }}
-          className={`flex flex-col items-center gap-1.5 rounded-2xl border-2 px-1 py-2.5 font-bold leading-tight sm:text-lg ${
-            id === subject ? "border-select-line bg-select text-select-ink" : "border-line hover:bg-sunk"
+          className={`flex flex-col items-center px-1 leading-tight sm:text-lg ${attached ? "rounded-t-[14px]" : "rounded-[14px]"} ${
+            id === subject ? "paper pb-3 pt-3.5 font-semibold" : "bg-tab pb-2 pt-2.5 font-medium hover:bg-tone"
           }`}
         >
-          <SubjectTile subject={id} size={40} />
+          <span aria-hidden="true" className="display text-[1.75rem]">{subjects[id].glyph}</span>
           {t(shortName[id])}
         </button>
       ))}

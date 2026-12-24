@@ -25,7 +25,7 @@ const nothingYet: Actions = {
   subject: null, checkedIn: false, finished: finishedAtStart, files: {}, joined: [], spent: 0,
 };
 
-const actionStore = browserStore<Actions>(nothingYet, inSession("school-os-day"), (saved) => ({
+const actionStore = browserStore<Actions>(nothingYet, inSession("raiz-day"), (saved) => ({
   ...nothingYet,
   ...(saved as Partial<Actions>),
 }));

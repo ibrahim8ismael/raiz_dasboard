@@ -81,19 +81,27 @@ function Steps() {
       }}
     >
       <FocusFrame
+        scene
         corner={corner}
         step={index + 1}
         steps={steps.length}
         progressLabel={t("خطوات البداية", "Getting started")}
         footer={
-          <button type="submit" data-tone="sky" aria-disabled={!complete} className="press w-full sm:ms-auto sm:w-auto sm:min-w-44">
+          <button type="submit" aria-disabled={!complete} className="btn w-full sm:w-auto sm:min-w-56">
             {step === "ready" ? t("ابدأ التعلم", "Start learning") : t("متابعة", "Continue")}
           </button>
         }
       >
-        {(step === "language" || step === "ready") && <Hudhud size={130} className="mx-auto mb-6" />}
-        <h1 ref={title} tabIndex={-1} className="mb-7 text-center text-[1.75rem] font-extrabold leading-tight outline-none">
-          {heading}
+        {(step === "language" || step === "ready") && <Hudhud size={130} className="mx-auto mb-5" />}
+        <h1 ref={title} tabIndex={-1} className="mb-7 text-center text-[2.25rem] leading-tight outline-none">
+          {step === "language" && (
+            <>
+              <span className="block">اختر لغتك</span>
+              <span lang="en" dir="ltr" className="block">Choose your language</span>
+            </>
+          )}
+          {step === "ready" && <span className="highlight">{heading}</span>}
+          {step !== "language" && step !== "ready" && heading}
         </h1>
 
         {step === "language" && (
@@ -115,7 +123,7 @@ function Steps() {
 
         {step === "class" && (
           <>
-            <p className="-mt-5 mb-6 text-center text-lg text-muted">{t(student.grade)}</p>
+            <p className="-mt-6 mb-6 text-center text-lg text-muted">{t(student.grade)}</p>
             <Options name="class" label={heading} columns>
               {league.map((row) => (
                 <Option key={row.id} name="class" checked={draft.classId === row.id} onPick={() => change({ classId: row.id })} center>
@@ -140,7 +148,7 @@ function Steps() {
           <Options name="goal" label={heading}>
             {goals.map((goal) => (
               <Option key={goal.points} name="goal" checked={draft.goal === goal.points} onPick={() => change({ goal: goal.points })}>
-                <StarIcon size={32} />
+                <span data-tone="yellow" className="paper grid size-10 place-items-center rounded-full"><StarIcon size={22} /></span>
                 <span className="flex-1">{t(goal.label)}</span>
                 <span className="font-medium">{t(`${count(goal.points, "point")} في اليوم`, `${count(goal.points, "point")} a day`)}</span>
               </Option>
@@ -172,7 +180,7 @@ function NameField({ id, label, value, autoComplete, onChange }: {
   const input = useRef<HTMLInputElement>(null);
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-xl font-bold">{label}</label>
+      <label htmlFor={id} className="mb-1.5 block text-lg font-medium">{label}</label>
       <div className="field flex items-center gap-2 !py-1 pe-1.5">
         <input
           ref={input}
@@ -218,7 +226,7 @@ function Option({ name, checked, center, onPick, children }: {
   children: ReactNode;
 }) {
   return (
-    <label className={`option ${center ? "justify-center py-5 text-2xl" : ""}`} data-look={checked ? "picked" : undefined}>
+    <label className={`option ${center ? "justify-center py-4 text-xl" : ""}`} data-look={checked ? "picked" : undefined}>
       <input type="radio" name={name} checked={checked} onChange={onPick} className="sr-only" />
       {children}
     </label>

@@ -1,10 +1,10 @@
 /**
  * Sample data for one student. Nothing here is real.
- * Replace these exports with calls to the School OS backend when it exists.
+ * Replace these exports with calls to the Raiz backend when it exists.
  */
 import { x, type Text } from "./i18n";
 
-export type Tone = "leaf" | "sky" | "coral" | "rose";
+export type Tone = "green" | "sky" | "peach" | "blue" | "yellow";
 export type SubjectId = "math" | "science" | "arabic" | "english";
 
 /** Name and class come from onboarding, see lib/profile.ts. */
@@ -16,10 +16,10 @@ export const today = { date: 24, dayIndex: 4, label: x("الخميس 24 ديسم
 /* ---------------------------------------------------------------- subjects */
 
 export const subjects: Record<SubjectId, { name: Text; glyph: string; tone: Tone; teacher: Text }> = {
-  math: { name: x("الرياضيات", "Maths"), glyph: "√", tone: "leaf", teacher: x("أ. هالة سمير", "Ms Hala Samir") },
+  math: { name: x("الرياضيات", "Maths"), glyph: "x²", tone: "green", teacher: x("أ. هالة سمير", "Ms Hala Samir") },
   science: { name: x("العلوم", "Science"), glyph: "H₂", tone: "sky", teacher: x("أ. كريم فؤاد", "Mr Karim Fouad") },
-  arabic: { name: x("اللغة العربية", "Arabic"), glyph: "ض", tone: "coral", teacher: x("أ. نادية حسن", "Ms Nadia Hassan") },
-  english: { name: x("اللغة الإنجليزية", "English"), glyph: "Aa", tone: "rose", teacher: x("أ. يوسف عادل", "Mr Youssef Adel") },
+  arabic: { name: x("اللغة العربية", "Arabic"), glyph: "ض", tone: "peach", teacher: x("أ. نادية حسن", "Ms Nadia Hassan") },
+  english: { name: x("اللغة الإنجليزية", "English"), glyph: "Aa", tone: "blue", teacher: x("أ. يوسف عادل", "Mr Youssef Adel") },
 };
 export const subjectIds = Object.keys(subjects) as SubjectId[];
 
@@ -399,19 +399,19 @@ export const news: NewsItem[] = [
     when: x("الأربعاء 13 يناير، 10 صباحاً", "Wednesday 13 January, 10 am"),
   },
   {
-    id: "football", tone: "leaf", joinable: true,
+    id: "football", tone: "green", joinable: true,
     title: x("تدريب كرة القدم", "Football practice"),
     body: x("كل ثلاثاء بعد المدرسة في الملعب الكبير، للبنات والأولاد.", "Every Tuesday after school on the main pitch, girls and boys."),
     when: x("الثلاثاء، 2:30 مساءً", "Tuesdays, 2:30 pm"),
   },
   {
-    id: "museum", tone: "coral", joinable: true,
+    id: "museum", tone: "peach", joinable: true,
     title: x("رحلة المتحف المصري الكبير", "Grand Egyptian Museum trip"),
     body: x("تحتاج الرحلة إلى موافقة ولي الأمر. سنرسل له الطلب بعد انضمامك.", "This trip needs a parent’s approval. They get the request after you join."),
     when: x("الخميس 14 يناير", "Thursday 14 January"),
   },
   {
-    id: "break", tone: "rose",
+    id: "break", tone: "yellow",
     title: x("إجازة نصف العام", "Mid-year break"),
     body: x("تعود الدراسة يوم الأحد 7 فبراير.", "Classes start again on Sunday 7 February."),
     when: x("من 23 يناير إلى 4 فبراير", "23 January to 4 February"),

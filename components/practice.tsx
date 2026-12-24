@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { allLessons, subjects } from "@/lib/data";
 import { isRight, questions as allQuestions, type Question } from "@/lib/questions";
-import { cornerButton, FocusFrame, Modal } from "./focus";
+import { cornerButton, FocusFrame, Modal, Scenery } from "./focus";
 import { Food, GlyphCheck, GlyphClose, Hudhud } from "./icons";
 import { useCount, useDay, useT, useVisitKey } from "./store";
 import { useRevealed } from "./ui";
@@ -115,11 +115,11 @@ function Session({ id }: { id: string }) {
             <div role="status" className="min-w-0">
               {checked && (
                 <div className="pop flex items-center gap-4">
-                  <span className="hidden size-16 shrink-0 place-items-center rounded-full bg-page sm:grid">
+                  <span className="hidden size-16 shrink-0 place-items-center rounded-full bg-white sm:grid">
                     {checked.ok ? <GlyphCheck size={38} /> : <GlyphClose size={34} />}
                   </span>
-                  <div className="font-bold">
-                    <p className="text-2xl leading-tight">{checked.ok ? t("إجابة صحيحة!", "Correct!") : t("الإجابة الصحيحة:", "Correct answer:")}</p>
+                  <div className="font-medium">
+                    <p className="display text-3xl">{checked.ok ? t("إجابة صحيحة!", "Correct!") : t("الإجابة الصحيحة:", "Correct answer:")}</p>
                     {!checked.ok && <p className="whitespace-pre-line text-xl"><bdi>{answerText(question)}</bdi></p>}
                   </div>
                 </div>
@@ -127,16 +127,15 @@ function Session({ id }: { id: string }) {
             </div>
             <button
               type="submit"
-              data-tone={checked ? (checked.ok ? "leaf" : "rose") : undefined}
               aria-disabled={!checked && !canCheck}
-              className="press w-full shrink-0 sm:w-auto sm:min-w-44"
+              className="btn w-full shrink-0 sm:w-auto sm:min-w-44"
             >
               {checked ? t("متابعة", "Continue") : t("تحقق", "Check")}
             </button>
           </>
         }
       >
-        <h1 ref={title} tabIndex={-1} className="mb-7 text-[1.75rem] font-extrabold leading-snug outline-none">
+        <h1 ref={title} tabIndex={-1} className="mb-7 text-[2.125rem] leading-tight outline-none">
           {t(question.ask)}
         </h1>
         {question.kind === "choice" && (
@@ -153,10 +152,10 @@ function Session({ id }: { id: string }) {
       <Modal open={leaving} onClose={() => setLeaving(false)} label={t("الخروج من الدرس", "Leave the lesson")} className="max-w-md">
         <div className="text-center">
           <Hudhud size={110} className="mx-auto" />
-          <h2 className="mt-4 text-2xl font-extrabold">{t("تخرج الآن؟", "Leave now?")}</h2>
+          <h2 className="mt-4 text-3xl">{t("تخرج الآن؟", "Leave now?")}</h2>
           <p className="mb-6 mt-1 text-lg">{t("ستبدأ هذا الدرس من أوله في المرة القادمة.", "You’ll start this lesson from the beginning next time.")}</p>
-          <button type="button" data-tone="sky" onClick={() => setLeaving(false)} className="press w-full">{t("أكمل الدرس", "Keep going")}</button>
-          <button type="button" onClick={home} className="mt-3 w-full rounded-xl py-2.5 text-lg font-bold text-wrong-ink hover:bg-sunk">{t("اخرج", "Leave")}</button>
+          <button type="button" onClick={() => setLeaving(false)} className="btn w-full">{t("أكمل الدرس", "Keep going")}</button>
+          <button type="button" onClick={home} className="mt-2 w-full rounded-full py-2.5 text-lg font-medium underline underline-offset-4 hover:bg-wash">{t("اخرج", "Leave")}</button>
         </div>
       </Modal>
     </form>
@@ -204,9 +203,9 @@ function Write({ question, text, checked, onType }: {
     <div>
       <div className="mb-6 flex items-center gap-5">
         <Hudhud size={104} className="shrink-0 -scale-x-100 rtl:scale-x-100" />
-        <p dir="auto" className="card flex-1 px-5 py-4 text-center text-2xl font-bold">{t(question.show)}</p>
+        <p dir="auto" className="card flex-1 px-5 py-4 text-center text-2xl font-medium">{t(question.show)}</p>
       </div>
-      <label htmlFor="answer" className="mb-1.5 block text-lg font-bold">{t("إجابتك", "Your answer")}</label>
+      <label htmlFor="answer" className="mb-1.5 block text-lg font-medium">{t("إجابتك", "Your answer")}</label>
       <input
         id="answer"
         dir="auto"
@@ -296,27 +295,28 @@ function Finished({ questions, results, earned, title, onContinue }: {
   const [reviewing, setReviewing] = useState(false);
   const right = questions.filter((_, index) => results[index]?.ok).length;
   return (
-    <div className="flex min-h-dvh flex-col">
-      <main className="mx-auto flex w-full max-w-[600px] flex-1 flex-col items-center justify-center px-4 py-10 text-center">
-        <Hudhud size={170} />
-        <h1 ref={title} tabIndex={-1} className="mt-6 text-4xl font-extrabold outline-none">{t("أكملت الدرس!", "Lesson complete!")}</h1>
-        <p className="mt-2 text-xl">
-          {right === questions.length
-            ? t("كل إجاباتك صحيحة من أول مرة.", "Every answer right the first time.")
-            : t(`أجبت عن ${right} من ${questions.length} من أول مرة.`, `${right} of ${questions.length} right the first time.`)}
-        </p>
-        <p className="mt-6 flex items-center gap-2 rounded-2xl bg-sun px-6 py-3 text-xl font-bold text-sun-ink">
-          {earned > 0
-            ? t(`كسبت ${count(earned, "point")}`, `You earned ${count(earned, "point")}`)
-            : t("مراجعة جيدة! كسبت نقاط هذا الدرس من قبل.", "Good review! You already have this lesson’s points.")}
-        </p>
-      </main>
-      <footer className="sticky bottom-0 border-t-2 border-line bg-page">
-        <div className="mx-auto flex w-full max-w-[1000px] flex-col-reverse gap-3 px-4 py-4 sm:min-h-28 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <button type="button" onClick={() => setReviewing(true)} className="press press-plain w-full sm:w-auto sm:min-w-44">{t("راجع إجاباتك", "Review lesson")}</button>
-          <button type="button" onClick={onContinue} className="press w-full sm:w-auto sm:min-w-44">{t("متابعة", "Continue")}</button>
-        </div>
-      </footer>
+    <div className="p-2 sm:p-4">
+      <div className="scene flex min-h-[calc(100dvh-1rem)] flex-col rounded-[24px] [--hills:46%] sm:min-h-[calc(100dvh-2rem)]">
+        <Scenery />
+        <main className="mx-auto flex w-full max-w-[640px] flex-1 flex-col items-center justify-center px-4 py-10 text-center">
+          <h1 ref={title} tabIndex={-1} className="text-[3.25rem] leading-none outline-none sm:text-[4rem]">{t("أكملت الدرس!", "Lesson complete!")}</h1>
+          <p className="mt-4 text-xl">
+            {right === questions.length
+              ? t("كل إجاباتك صحيحة من أول مرة.", "Every answer right the first time.")
+              : t(`أجبت عن ${right} من ${questions.length} من أول مرة.`, `${right} of ${questions.length} right the first time.`)}
+          </p>
+          <Hudhud size={190} className="mt-6" />
+          <p className="sticky-note -mt-2 px-7 py-3 text-xl font-semibold">
+            {earned > 0
+              ? t(`كسبت ${count(earned, "point")}`, `You earned ${count(earned, "point")}`)
+              : t("مراجعة جيدة! كسبت نقاط هذا الدرس من قبل.", "Good review! You already have this lesson’s points.")}
+          </p>
+          <div className="mt-9 flex w-full flex-col-reverse justify-center gap-3 sm:flex-row">
+            <button type="button" onClick={() => setReviewing(true)} className="btn btn-plain sm:min-w-44">{t("راجع إجاباتك", "Review lesson")}</button>
+            <button type="button" onClick={onContinue} className="btn sm:min-w-44">{t("متابعة", "Continue")}</button>
+          </div>
+        </main>
+      </div>
       <Modal open={reviewing} onClose={() => setReviewing(false)} label={t("بطاقة إجاباتك", "Your scorecard")} className="max-w-[900px]">
         <Scorecard questions={questions} results={results} />
       </Modal>
@@ -335,20 +335,20 @@ function Scorecard({ questions, results }: { questions: Question[]; results: Rec
   };
   return (
     <>
-      <h2 className="text-center text-3xl font-extrabold">{t("بطاقة إجاباتك", "Check out your scorecard")}</h2>
+      <h2 className="text-center text-[2.25rem]">{t("بطاقة إجاباتك", "Check out your scorecard")}</h2>
       <p className="mb-7 mt-1 text-center text-xl text-muted">{t("اضغط على أي سؤال لترى الحل", "Choose a tile to see the solution")}</p>
       <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:grid-cols-3 md:gap-4">
         {questions.map((question, index) => {
           const { ok, response } = results[index];
           const shown = open === index;
           return (
-            <li key={index} className={`relative rounded-2xl ${ok ? "bg-select text-select-ink" : "bg-wrong text-wrong-ink"}`}>
-              <button type="button" aria-expanded={shown} onClick={() => setOpen(shown ? null : index)} className="flex w-full items-start sm:min-h-32 gap-3 rounded-2xl p-4 text-start">
+            <li key={index} data-tone={ok ? "green" : "peach"} className="card relative">
+              <button type="button" aria-expanded={shown} onClick={() => setOpen(shown ? null : index)} className="flex w-full items-start sm:min-h-32 gap-3 rounded-xl p-3.5 text-start">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-lg font-bold leading-snug">{t(question.ask)}</span>
+                  <span className="block text-lg font-medium leading-snug">{t(question.ask)}</span>
                   <span className="mt-1.5 block"><bdi>{detail(question)}</bdi></span>
                 </span>
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-page">
+                <span className={`grid size-8 shrink-0 place-items-center rounded-full ${ok ? "bg-right text-right-ink" : "bg-wrong text-wrong-ink"}`}>
                   {ok ? <GlyphCheck size={20} /> : <GlyphClose size={18} />}
                   <span className="sr-only">{ok ? t("صحيح", "right") : t("خطأ", "wrong")}</span>
                 </span>
@@ -372,16 +372,16 @@ function Solution({ given, right }: { given: string; right: string }) {
   const t = useT();
   const box = useRevealed<HTMLDListElement>();
   const arrow =
-    "sm:before:absolute sm:before:-top-[9px] sm:before:start-1/2 sm:before:-ms-2 sm:before:size-4 sm:before:rotate-45 sm:before:border-l-2 sm:before:border-t-2 sm:before:border-line sm:before:bg-page";
+    "sm:before:absolute sm:before:-top-2 sm:before:start-1/2 sm:before:-ms-2 sm:before:size-4 sm:before:rotate-45 sm:before:bg-white";
   return (
     <dl
       ref={box}
-      className={`pop mx-3 mb-3 scroll-my-4 rounded-xl border-2 border-line bg-page px-4 py-3 text-ink sm:absolute sm:inset-x-3 sm:top-[calc(100%-1.75rem)] sm:z-10 sm:m-0 ${arrow}`}
+      className={`pop mx-3 mb-3 scroll-my-4 rounded-xl bg-white px-4 py-3 text-ink sm:absolute sm:shadow-lift sm:inset-x-3 sm:top-[calc(100%-1.75rem)] sm:z-10 sm:m-0 ${arrow}`}
     >
-      <dt className="font-bold text-muted">{t("إجابتك", "Your answer")}</dt>
-      <dd className="mb-2 whitespace-pre-line text-lg"><bdi>{given}</bdi></dd>
-      <dt className="font-bold text-muted">{t("الإجابة الصحيحة", "Correct answer")}</dt>
-      <dd className="whitespace-pre-line text-lg"><bdi>{right}</bdi></dd>
+      <dt className="text-muted">{t("إجابتك", "Your answer")}</dt>
+      <dd className="mb-2 whitespace-pre-line text-lg font-medium"><bdi>{given}</bdi></dd>
+      <dt className="text-muted">{t("الإجابة الصحيحة", "Correct answer")}</dt>
+      <dd className="whitespace-pre-line text-lg font-medium"><bdi>{right}</bdi></dd>
     </dl>
   );
 }
