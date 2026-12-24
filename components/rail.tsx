@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { pointsFor, student, today, week } from "@/lib/data";
+import { pointsFor, today, week } from "@/lib/data";
 import { FlameIcon, GlyphCheck, Hudhud, StarIcon, WalletIcon } from "./icons";
 import { useCount, useDay, useT } from "./store";
 import { Bar } from "./ui";
@@ -60,7 +60,7 @@ export function CheckInCard() {
 }
 
 export function Quests() {
-  const { checkedIn, homeworkToday, lessonsToday, lang } = useDay();
+  const { checkedIn, homeworkToday, lessonsToday, earnedToday, goal, lang } = useDay();
   const t = useT();
   const count = useCount();
   const quests = [
@@ -71,6 +71,11 @@ export function Quests() {
   return (
     <section className="card p-5">
       <h2 className="text-xl font-bold">{t("مهام اليوم", "Daily quests")}</h2>
+      <p className="mt-1 text-muted">
+        {earnedToday >= goal
+          ? t(`حققت هدفك اليوم: ${count(goal, "point")}.`, `You reached today’s goal of ${count(goal, "point")}.`)
+          : t(`كسبت ${earnedToday} من ${count(goal, "point")} اليوم.`, `${earnedToday} of ${count(goal, "point")} earned today.`)}
+      </p>
       <ul className="mt-3 space-y-4">
         {quests.map((quest) => (
           <li key={quest.id} className="flex items-center gap-3">
@@ -96,9 +101,9 @@ export function Quests() {
 }
 
 export function ClassLeague() {
-  const { standings } = useDay();
+  const { standings, classId } = useDay();
   const t = useT();
-  const rank = standings.findIndex((row) => row.id === student.classId);
+  const rank = standings.findIndex((row) => row.id === classId);
   const gap = rank > 0 ? standings[rank - 1].points - standings[rank].points : 0;
   return (
     <section className="card p-5">
@@ -113,7 +118,7 @@ export function ClassLeague() {
       </p>
       <ol className="mt-3 space-y-1">
         {standings.map((row, index) => {
-          const mine = row.id === student.classId;
+          const mine = row.id === classId;
           return (
             <li
               key={row.id}

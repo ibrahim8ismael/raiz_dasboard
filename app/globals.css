@@ -10,6 +10,12 @@
   --select: #e8f6dc;
   --select-line: #9ed672;
   --select-ink: #2c6b00;
+  --wrong: #ffe4e0;
+  --wrong-line: #f3a79e;
+  --wrong-ink: #a3200f;
+  --pick: #e1f3fd;
+  --pick-line: #6cc0ec;
+  --pick-ink: #085a88;
 
   --leaf: #43a800;
   --leaf-deep: #327f00;
@@ -36,6 +42,12 @@
     --select: #21381a;
     --select-line: #4f8a2a;
     --select-ink: #a9e07c;
+    --wrong: #45211d;
+    --wrong-line: #8f4238;
+    --wrong-ink: #ffb8ae;
+    --pick: #17364a;
+    --pick-line: #2f7fae;
+    --pick-ink: #a5dcfb;
     color-scheme: dark;
   }
 }
@@ -50,6 +62,12 @@
   --color-select: var(--select);
   --color-select-line: var(--select-line);
   --color-select-ink: var(--select-ink);
+  --color-wrong: var(--wrong);
+  --color-wrong-line: var(--wrong-line);
+  --color-wrong-ink: var(--wrong-ink);
+  --color-pick: var(--pick);
+  --color-pick-line: var(--pick-line);
+  --color-pick-ink: var(--pick-ink);
   --color-leaf: var(--leaf);
   --color-sky: var(--sky);
   --color-coral: var(--coral);
@@ -148,6 +166,69 @@
     color: var(--tone-deep);
     background: #fff;
     box-shadow: 0 4px 0 rgb(0 0 0 / 0.22);
+  }
+
+  /* An answer the student can pick, in lessons and onboarding. */
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border: 2px solid var(--line);
+    border-radius: 1rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 3px;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.4;
+    background: var(--page);
+    box-shadow: 0 3px 0 var(--line);
+    cursor: pointer;
+  }
+  .option:hover {
+    background: var(--sunk);
+  }
+  .option:has(:focus-visible) {
+    outline: 3px solid var(--sky);
+    outline-offset: 3px;
+  }
+  .option[data-look="picked"] {
+    border-color: var(--pick-line);
+    background: var(--pick);
+    color: var(--pick-ink);
+    box-shadow: 0 3px 0 var(--pick-line);
+  }
+  .option[data-look="right"] {
+    border-color: var(--select-line);
+    background: var(--select);
+    color: var(--select-ink);
+    box-shadow: 0 3px 0 var(--select-line);
+  }
+  .option[data-look="wrong"] {
+    border-color: var(--wrong-line);
+    background: var(--wrong);
+    color: var(--wrong-ink);
+    box-shadow: 0 3px 0 var(--wrong-line);
+  }
+  .option[data-look="matched"] {
+    opacity: 0.45;
+    box-shadow: 0 3px 0 var(--line);
+  }
+  .option[data-still="true"] {
+    cursor: default;
+  }
+
+  .field {
+    width: 100%;
+    border: 2px solid var(--line);
+    border-radius: 0.875rem;
+    background: var(--sunk);
+    padding: 0.7rem 1rem;
+    font-size: 1.1875rem;
+  }
+  .field:focus,
+  .field:has(> input:focus) {
+    outline: none;
+    border-color: var(--sky);
   }
 
   .card {

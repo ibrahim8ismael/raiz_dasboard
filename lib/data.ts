@@ -7,11 +7,8 @@ import { x, type Text } from "./i18n";
 export type Tone = "leaf" | "sky" | "coral" | "rose";
 export type SubjectId = "math" | "science" | "arabic" | "english";
 
-export const student = {
-  name: x("آدم", "Adam"),
-  grade: x("الصف الثاني الإعدادي", "Grade 8"),
-  classId: "8b",
-};
+/** Name and class come from onboarding, see lib/profile.ts. */
+export const student = { grade: x("الصف الثاني الإعدادي", "Grade 8"), defaultClass: "8b" };
 
 /** The school day this sample describes: Thursday 24 December 2026. */
 export const today = { date: 24, dayIndex: 4, label: x("الخميس 24 ديسمبر", "Thursday 24 December") };
@@ -114,6 +111,17 @@ export const units: Record<SubjectId, Unit[]> = {
         ], january),
       ],
     },
+    {
+      title: x("الماء", "Water"),
+      lessons: [
+        lesson("water-properties", x("خواص الماء", "Properties of water"), [
+          x("فسّر لماذا يطفو الثلج على الماء", "Explain why ice floats on water"),
+        ], january),
+        lesson("water-pollution", x("تلوث الماء", "Water pollution"), [
+          x("اذكر أسباب تلوث الماء وطرق حمايته", "Name causes of water pollution and ways to prevent it"),
+        ], january),
+      ],
+    },
   ],
   arabic: [
     {
@@ -133,6 +141,17 @@ export const units: Record<SubjectId, Unit[]> = {
         ], tuesday),
       ],
     },
+    {
+      title: x("إنَّ وأخواتها", "Inna and its sisters"),
+      lessons: [
+        lesson("inna", x("عمل إنَّ وأخواتها", "How inna works"), [
+          x("قارن بين عمل كان وعمل إنَّ", "Compare what kana and inna do"),
+        ], january),
+        lesson("inna-writing", x("تعبير: مدينتي", "Writing: my city"), [
+          x("اكتب فقرة تستخدم فيها إنَّ وكان", "Write a paragraph that uses inna and kana"),
+        ], january),
+      ],
+    },
   ],
   english: [
     {
@@ -146,6 +165,17 @@ export const units: Record<SubjectId, Unit[]> = {
         ], sunday),
         exam("english-exam", x("اختبار الوحدة", "Unit exam"), [
           x("راجع الكلمات وقاعدة should", "Review the vocabulary and should"),
+        ], january),
+      ],
+    },
+    {
+      title: x("السفر في مصر", "Travel in Egypt"),
+      lessons: [
+        lesson("past-simple", x("الماضي البسيط", "Past simple"), [
+          x("احكِ عن رحلة قمت بها", "Tell the story of a trip you took"),
+        ], january),
+        lesson("reading-aswan", x("قراءة: يوم في أسوان", "Reading: a day in Aswan"), [
+          x("أجب عن أسئلة من النص", "Answer questions about the text"),
         ], january),
       ],
     },
@@ -230,7 +260,7 @@ export const grades: Record<SubjectId, { items: Grade[]; note: Text }> = {
       { title: x("اختبار الجذور", "Roots quiz"), score: 9, outOf: 10 },
       { title: x("الواجبات", "Homework"), score: 17, outOf: 20 },
     ],
-    note: x("آدم يشرح خطواته بوضوح. الخطوة التالية: السرعة في الحل.", "Adam explains his steps clearly. Next: working faster."),
+    note: x("خطوات الحل واضحة. الخطوة التالية: السرعة في الحل.", "Clear, well explained steps. Next: working faster."),
   },
   science: {
     items: [
@@ -245,14 +275,14 @@ export const grades: Record<SubjectId, { items: Grade[]; note: Text }> = {
       { title: x("اختبار نوفمبر", "November test"), score: 26, outOf: 30 },
       { title: x("التعبير", "Composition"), score: 9, outOf: 10 },
     ],
-    note: x("أسلوبه في التعبير جميل، ويحتاج تدريباً أكثر على الإعراب.", "His writing is lovely. More parsing practice will help."),
+    note: x("أسلوب جميل في التعبير. مزيد من التدريب على الإعراب سيفيد.", "Lovely writing. More parsing practice will help."),
   },
   english: {
     items: [
       { title: x("اختبار نوفمبر", "November test"), score: 28, outOf: 30 },
       { title: x("المحادثة", "Speaking"), score: 9, outOf: 10 },
     ],
-    note: x("يشارك في كل حصة. أحسنت.", "Takes part in every class. Well done."),
+    note: x("مشاركة ممتازة في كل حصة. أحسنت.", "Takes part in every class. Well done."),
   },
 };
 

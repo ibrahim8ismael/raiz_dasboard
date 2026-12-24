@@ -24,11 +24,11 @@ const items = [
 const onPhoneBar = ["", "schedule", "homework", "canteen"];
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { lang, openHomework } = useDay();
+  const { lang, openHomework, profile } = useDay();
   const t = useT();
   const pathname = usePathname();
   const [, , section = ""] = pathname.split("/");
-  const isActive = (path: string) => path === section || (path === "" && section === "lessons");
+  const isActive = (path: string) => path === section || (path === "" && (section === "lessons" || section === "units"));
   const other = lang === "ar" ? "en" : "ar";
   const otherHref = pathname.replace(/^\/(ar|en)/, `/${other}`);
 
@@ -79,10 +79,13 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="xl:hidden">{other === "en" ? "En" : "ع"}</span>
             <span className="hidden xl:inline">{other === "en" ? "English" : "العربية"}</span>
           </Link>
-          <p className="hidden px-3 leading-snug xl:block">
-            <span className="block text-lg font-bold">{t(student.name)}</span>
+          <Link href={`/${lang}/welcome`} className="hidden rounded-xl px-3 py-2 leading-snug hover:bg-sunk xl:block">
+            <span className="block truncate text-lg font-bold">
+              <bdi>{profile ? `${profile.first} ${profile.last}` : "\u00a0"}</bdi>
+            </span>
             <span className="text-muted">{t(student.grade)}</span>
-          </p>
+            <span className="block font-bold text-select-ink underline underline-offset-4">{t("عدّل بياناتك", "Edit your details")}</span>
+          </Link>
         </div>
       </aside>
 
@@ -109,10 +112,13 @@ export function Shell({ children }: { children: ReactNode }) {
         isActive={isActive}
         badge={badge}
         rowClass={rowClass}
-        otherLanguage={
-          <Link href={otherHref} lang={other} className={rowClass(false)}>
-            {other === "en" ? "English" : "العربية"}
-          </Link>
+        extras={
+          <>
+            <Link href={otherHref} lang={other} className={rowClass(false)}>
+              {other === "en" ? "English" : "العربية"}
+            </Link>
+            <Link href={`/${lang}/welcome`} className={rowClass(false)}>{t("عدّل بياناتك", "Edit your details")}</Link>
+          </>
         }
       />
     </div>
@@ -120,12 +126,12 @@ export function Shell({ children }: { children: ReactNode }) {
 }
 
 function PhoneBar({
-  isActive, badge, rowClass, otherLanguage,
+  isActive, badge, rowClass, extras,
 }: {
   isActive: (path: string) => boolean;
   badge: (path: string) => ReactNode;
   rowClass: (active: boolean) => string;
-  otherLanguage: ReactNode;
+  extras: ReactNode;
 }) {
   const { lang } = useDay();
   const t = useT();
@@ -172,7 +178,7 @@ function PhoneBar({
               </Link>
             </li>
           ))}
-          <li>{otherLanguage}</li>
+          <li>{extras}</li>
         </ul>
       )}
       <ul className="grid grid-cols-5 gap-0.5">

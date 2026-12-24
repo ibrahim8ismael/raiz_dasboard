@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Baloo_Bhaijaan_2 } from "next/font/google";
 import { notFound } from "next/navigation";
-import { Shell } from "@/components/shell";
 import { DayProvider } from "@/components/store";
 import { dirOf, isLang, langs } from "@/lib/i18n";
 import "../globals.css";
@@ -24,9 +23,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} dir={dirOf(lang)} className={baloo.variable}>
       <body>
-        <DayProvider lang={lang}>
-          <Shell>{children}</Shell>
-        </DayProvider>
+        <DayProvider lang={lang}>{children}</DayProvider>
       </body>
     </html>
   );

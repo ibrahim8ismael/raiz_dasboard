@@ -1,25 +1,49 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { browserStore, inCookie, inSession } from "@/lib/browser-store";
 import {
   canteenBalance, finishedAtStart, homework, league, lessonsOf, pointsAtStart, pointsFor,
   streakBeforeToday, student, subjectIds, type SubjectId,
 } from "@/lib/data";
 import type { Lang, Text } from "@/lib/i18n";
+import { goals, profileCookie, readProfile, type Profile } from "@/lib/profile";
 
 export type LessonState = "done" | "current" | "locked";
 
-/**
- * Everything the student does in this session. It lives in memory only:
- * a reload starts the sample day again.
- */
+/** What the student did today. Kept until the browser tab closes. */
+type Actions = {
+  subject: SubjectId | null;
+  checkedIn: boolean;
+  finished: Record<SubjectId, number>;
+  /** Homework id to file name. */
+  files: Record<string, string>;
+  joined: string[];
+  spent: number;
+};
+const nothingYet: Actions = {
+  subject: null, checkedIn: false, finished: finishedAtStart, files: {}, joined: [], spent: 0,
+};
+
+const actionStore = browserStore<Actions>(nothingYet, inSession("school-os-day"), (saved) => ({
+  ...nothingYet,
+  ...(saved as Partial<Actions>),
+}));
+const profileStore = browserStore<Profile | null>(null, inCookie(profileCookie), readProfile);
+
+const update = (change: Partial<Actions>) => actionStore.set({ ...actionStore.get(), ...change });
+
+function lessonState(finished: Actions["finished"], subject: SubjectId, lessonId: string): LessonState {
+  const lessons = lessonsOf(subject);
+  const index = lessons.findIndex((item) => item.id === lessonId);
+  if (index < finished[subject]) return "done";
+  return index === finished[subject] && !lessons[index].opens ? "current" : "locked";
+}
+
 function useStudentDay() {
-  const [subject, setSubject] = useState<SubjectId>("math");
-  const [checkedIn, setCheckedIn] = useState(false);
-  const [finished, setFinished] = useState(finishedAtStart);
-  const [files, setFiles] = useState<Record<string, string>>({});
-  const [joined, setJoined] = useState<string[]>([]);
-  const [spent, setSpent] = useState(0);
+  const actions = useSyncExternalStore(actionStore.subscribe, actionStore.get, actionStore.getOnServer);
+  const profile = useSyncExternalStore(profileStore.subscribe, profileStore.get, profileStore.getOnServer);
+  const { checkedIn, finished, files, joined, spent } = actions;
 
   const lessonsToday = subjectIds.reduce((sum, id) => sum + finished[id] - finishedAtStart[id], 0);
   const homeworkToday = Object.keys(files).length;
@@ -27,35 +51,42 @@ function useStudentDay() {
     (checkedIn ? pointsFor.checkIn : 0) +
     lessonsToday * pointsFor.lesson +
     homeworkToday * pointsFor.homework;
-
-  function lessonState(id: SubjectId, lessonId: string): LessonState {
-    const lessons = lessonsOf(id);
-    const index = lessons.findIndex((item) => item.id === lessonId);
-    if (index < finished[id]) return "done";
-    return index === finished[id] && !lessons[index].opens ? "current" : "locked";
-  }
+  const classId = profile?.classId ?? student.defaultClass;
 
   return {
-    subject, setSubject,
-    checkedIn, checkIn: () => setCheckedIn(true),
-    finished, lessonState,
-    finishLesson(id: SubjectId, lessonId: string) {
-      if (lessonState(id, lessonId) !== "current") return;
-      setFinished((all) => ({ ...all, [id]: all[id] + 1 }));
+    profile,
+    saveProfile(next: Profile) {
+      profileStore.set(next);
+      update({ subject: next.subject });
+    },
+    classId,
+    goal: profile?.goal ?? goals[1].points,
+    subject: actions.subject ?? profile?.subject ?? "math",
+    setSubject: (subject: SubjectId) => update({ subject }),
+    checkedIn,
+    checkIn: () => update({ checkedIn: true }),
+    finished,
+    lessonState: (subject: SubjectId, lessonId: string) => lessonState(finished, subject, lessonId),
+    /** Returns the points earned: nothing when the lesson was already finished. */
+    finishLesson(subject: SubjectId, lessonId: string) {
+      const now = actionStore.get().finished;
+      if (lessonState(now, subject, lessonId) !== "current") return 0;
+      update({ finished: { ...now, [subject]: now[subject] + 1 } });
+      return pointsFor.lesson;
     },
     files,
-    handIn: (id: string, file: string) => setFiles((all) => ({ ...all, [id]: file })),
+    handIn: (id: string, file: string) => update({ files: { ...files, [id]: file } }),
     openHomework: homework.filter((item) => !item.handedIn && !(item.id in files)),
     joined,
     toggleJoined: (id: string) =>
-      setJoined((all) => (all.includes(id) ? all.filter((other) => other !== id) : [...all, id])),
+      update({ joined: joined.includes(id) ? joined.filter((other) => other !== id) : [...joined, id] }),
     balance: canteenBalance - spent,
-    pay: (amount: number) => setSpent((total) => total + amount),
-    lessonsToday, homeworkToday,
+    pay: (amount: number) => update({ spent: spent + amount }),
+    lessonsToday, homeworkToday, earnedToday,
     points: pointsAtStart + earnedToday,
     streak: streakBeforeToday + (checkedIn ? 1 : 0),
     standings: league
-      .map((row) => (row.id === student.classId ? { ...row, points: row.points + earnedToday } : row))
+      .map((row) => (row.id === classId ? { ...row, points: row.points + earnedToday } : row))
       .sort((a, b) => b.points - a.points),
   };
 }
@@ -84,6 +115,13 @@ export function usePageState<T>(initial: T) {
   const [value, setValue] = useState<T>(initial);
   useEffect(() => () => setValue(initial), [initial]);
   return [value, setValue] as const;
+}
+
+/** A key that changes when the student leaves the page, to start a whole component afresh. */
+export function useVisitKey() {
+  const [visit, setVisit] = useState(0);
+  useEffect(() => () => setVisit((n) => n + 1), []);
+  return visit;
 }
 
 /** Returns t("عربي", "English"), which also accepts a Text from the data. */

@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { homework, pointsFor, subjectIds, subjects, units, type Lesson } from "@/lib/data";
-import { GlyphCheck, GlyphLock, GlyphPencil, GlyphStar, GlyphTrophy, Hudhud } from "./icons";
+import { homework, pointsFor, subjects, units, type Lesson } from "@/lib/data";
+import { GlyphCheck, GlyphList, GlyphLock, GlyphPencil, GlyphStar, GlyphTrophy, Hudhud } from "./icons";
 import { CheckInCard, ClassLeague, Quests } from "./rail";
 import { useCount, useDay, usePageState, useT, type LessonState } from "./store";
-import { SubjectTile } from "./ui";
+import { SubjectTabs } from "./subject-tabs";
+import { useRevealed } from "./ui";
 
 /** How far each step sits from the centre line, in pixels, before it repeats. */
 const wave = [0, -44, -70, -44, 0, 44, 70, 44];
 
 export function LearnHome() {
-  const { subject, setSubject, finished } = useDay();
+  const { lang, subject, finished } = useDay();
   const t = useT();
   const [openId, setOpenId] = usePageState<string | null>(null);
 
@@ -23,28 +24,7 @@ export function LearnHome() {
         <CheckInCard />
       </div>
 
-      <div role="group" aria-label={t("اختر المادة", "Choose a subject")} className="grid grid-cols-4 gap-2">
-        {subjectIds.map((id) => {
-          const active = id === subject;
-          return (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => {
-                setSubject(id);
-                setOpenId(null);
-              }}
-              className={`flex flex-col items-center gap-1.5 rounded-2xl border-2 px-1 py-2.5 font-bold leading-tight sm:text-lg ${
-                active ? "border-select-line bg-select text-select-ink" : "border-line hover:bg-sunk"
-              }`}
-            >
-              <SubjectTile subject={id} size={40} />
-              {t(shortName[id])}
-            </button>
-          );
-        })}
-      </div>
+      <SubjectTabs onChange={() => setOpenId(null)} />
 
       <div data-tone={subjects[subject].tone}>
         {units[subject].map((unit, unitIndex) => {
@@ -53,13 +33,21 @@ export function LearnHome() {
           return (
             <section key={unitIndex} className="mb-10" aria-labelledby={`unit-${unitIndex}`}>
               <div className="sticky top-[52px] z-20 bg-page pb-2 pt-4 lg:top-0">
-                <div className="flex items-center justify-between gap-4 rounded-2xl bg-tone px-5 py-3.5 font-bold text-white">
-                  <h2 id={`unit-${unitIndex}`} className="text-[1.375rem] leading-snug">
+                <div className="flex items-center justify-between gap-4 rounded-2xl bg-tone py-2 pe-2 ps-5 font-bold text-white">
+                  <h2 id={`unit-${unitIndex}`} className="flex-1 text-[1.375rem] leading-snug">
                     {t(`الوحدة ${unitIndex + 1}: ${unit.title.ar}`, `Unit ${unitIndex + 1}: ${unit.title.en}`)}
                   </h2>
                   <p className="shrink-0 text-xl tabular-nums">
                     {t(`${done} من ${unit.lessons.length}`, `${done} of ${unit.lessons.length}`)}
                   </p>
+                  <Link
+                    href={`/${lang}/units`}
+                    aria-label={t("كل الوحدات", "All units")}
+                    title={t("كل الوحدات", "All units")}
+                    className="grid size-12 shrink-0 place-items-center rounded-xl hover:bg-tone-deep focus-visible:outline-white focus-visible:-outline-offset-4"
+                  >
+                    <GlyphList size={28} />
+                  </Link>
                 </div>
               </div>
 
@@ -97,13 +85,6 @@ export function LearnHome() {
     </>
   );
 }
-
-const shortName = {
-  math: subjects.math.name,
-  science: subjects.science.name,
-  arabic: { ar: "العربية", en: "Arabic" },
-  english: { ar: "الإنجليزية", en: "English" },
-};
 
 function StepGlyph({ kind, state }: { kind: Lesson["kind"]; state: LessonState }) {
   if (kind === "exam") return <GlyphTrophy size={36} />;
@@ -194,13 +175,7 @@ function StepCard({ lesson, state, offset }: { lesson: Lesson; state: LessonStat
   const handedIn = task && (task.handedIn || task.id in files);
   const score = task?.handedIn?.score;
   const locked = state === "locked";
-  const card = useRef<HTMLDivElement>(null);
-
-  // A step near the bottom of the screen opens its card below the fold.
-  useEffect(() => {
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    card.current?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
-  }, []);
+  const card = useRevealed<HTMLDivElement>();
 
   const note = {
     done: score !== undefined
@@ -217,7 +192,7 @@ function StepCard({ lesson, state, offset }: { lesson: Lesson; state: LessonStat
 
   return (
     <div ref={card} className="absolute inset-x-0 top-[92px] mx-auto w-full max-w-[330px] scroll-mb-28 md:scroll-mb-6">
-      <div className={`pop relative rounded-2xl p-5 ${locked ? "border-2 border-line bg-sunk" : "bg-tone text-white"}`}>
+      <div className={`pop relative rounded-2xl p-5 ${locked ? "border-2 border-line bg-sunk" : "bg-tone text-white ring-4 ring-page"}`}>
         <span
           aria-hidden="true"
           className={`absolute -top-2 size-5 rotate-45 rounded-sm ${locked ? "border-l-2 border-t-2 border-line bg-sunk" : "bg-tone"}`}
@@ -227,13 +202,13 @@ function StepCard({ lesson, state, offset }: { lesson: Lesson; state: LessonStat
         <p className={`mt-1 text-[1.1875rem] font-bold leading-snug ${locked ? "text-muted" : ""}`}>{note}</p>
         <div className="mt-4 space-y-2">
           <Link
-            href={`/${lang}/lessons/${lesson.id}`}
+            href={`/${lang}/lessons/${lesson.id}${locked ? "" : "/practice"}`}
             className={`press w-full ${locked ? "press-plain" : "press-white"}`}
           >
             {state === "current"
               ? t(`ابدأ واكسب ${count(pointsFor.lesson, "point")}`, `Start for ${count(pointsFor.lesson, "point")}`)
               : state === "done"
-                ? t("راجع الدرس", "Review lesson")
+                ? t("تدرّب مرة أخرى", "Practise again")
                 : t("شاهد خطة الدرس", "See the lesson plan")}
           </Link>
           {task && !locked && (
@@ -243,6 +218,11 @@ function StepCard({ lesson, state, offset }: { lesson: Lesson; state: LessonStat
               style={{ background: "var(--sun)", color: "var(--sun-ink)", boxShadow: "0 4px 0 var(--sun-deep)" }}
             >
               {handedIn ? t("شاهد الواجب", "See homework") : t("سلّم الواجب", "Hand in homework")}
+            </Link>
+          )}
+          {!locked && (
+            <Link href={`/${lang}/lessons/${lesson.id}`} className="block rounded-xl py-1 text-center text-[1.1875rem] font-bold underline underline-offset-4 focus-visible:outline-white">
+              {t("خطة الدرس", "Lesson plan")}
             </Link>
           )}
         </div>

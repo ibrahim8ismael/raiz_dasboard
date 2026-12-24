@@ -112,6 +112,14 @@ export const GlyphLock = icon(
     <path d="M11 15v-4a5 5 0 0 1 10 0v4" {...line} strokeWidth={3.5} />
   </>,
 );
+export const GlyphClose = icon(<path d="m8 8 16 16M24 8 8 24" {...line} />);
+export const GlyphBack = icon(<path d="M27 16H6m9-9-9 9 9 9" {...line} />);
+export const GlyphList = icon(
+  <>
+    <path d="M13 8h13M13 16h13M13 24h13" {...line} />
+    <path d="M6 8h.01M6 16h.01M6 24h.01" {...line} strokeWidth={5} />
+  </>,
+);
 export const GlyphMore = icon(
   <>
     <circle cx="7" cy="16" r="3" fill="currentColor" />
@@ -180,9 +188,9 @@ const food: Record<MenuItem["drawing"], ReactNode> = {
   ),
 };
 
-export function Food({ drawing }: { drawing: MenuItem["drawing"] }) {
+export function Food({ drawing, size = 72 }: { drawing: MenuItem["drawing"]; size?: number }) {
   return (
-    <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
       {food[drawing]}
     </svg>
   );

@@ -1,7 +1,17 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { subjects, type SubjectId } from "@/lib/data";
+
+/** Scrolls an element fully into view when it appears, for cards that open near a screen edge. */
+export function useRevealed<T extends HTMLElement>() {
+  const element = useRef<T>(null);
+  useEffect(() => {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    element.current?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+  }, []);
+  return element;
+}
 
 /** A square with the subject's own sign: √, H₂, ض, Aa. */
 export function SubjectTile({ subject, size = 48 }: { subject: SubjectId; size?: number }) {
