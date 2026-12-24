@@ -120,6 +120,12 @@ export const GlyphList = icon(
     <path d="M6 8h.01M6 16h.01M6 24h.01" {...line} strokeWidth={5} />
   </>,
 );
+export const GlyphPerson = icon(
+  <>
+    <circle cx="16" cy="10" r="6" fill="currentColor" />
+    <path d="M4 28a12 9 0 0 1 24 0z" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+  </>,
+);
 export const GlyphMore = icon(
   <>
     <circle cx="7" cy="16" r="3" fill="currentColor" />
